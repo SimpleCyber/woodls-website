@@ -62,12 +62,6 @@ export default function Home() {
             {/* CTA */}
             <div className="hidden md:flex items-center gap-4">
               <a
-                href="/login.html"
-                className="text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
-              >
-                Login
-              </a>
-              <a
                 href="#"
                 className="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-6 py-2.5 rounded-full transition-all shadow-lg shadow-slate-900/10 hover:shadow-slate-900/20 hover:-translate-y-0.5"
               >
@@ -170,86 +164,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Features Section */}
-            <section
-              id="features"
-              className="py-20 border-t border-slate-200/50"
-            >
-              <div className="max-w-4xl mx-auto text-left">
-                <h2 className="text-3xl font-bold text-slate-900 mb-12 text-center">
-                  Why professionals choose Woodls
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
-                      <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 text-sm italic">
-                        01
-                      </span>
-                      Unmatched Accuracy
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed mb-6">
-                      Woodls utilizes state-of-the-art AI models specifically
-                      trained on diverse accents and technical terminology.
-                      Whether you're writing code, legal documents, or medical
-                      reports, our engine understands the context and punctuates
-                      automatically, so you don't have to.
-                    </p>
-                    <p className="text-slate-600 leading-relaxed">
-                      Stop correcting typos. Our intelligent correction system
-                      learns from your common edits, becoming more precise the
-                      more you use it.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
-                      <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-purple-100 text-purple-600 text-sm italic">
-                        02
-                      </span>
-                      Deep Integration
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed mb-6">
-                      Unlike other dictation tools that limit you to their own
-                      text editor, Woodls lives in your system tray. It works
-                      globally across any application on Windows 10 and 11. Just
-                      point your cursor and start talking.
-                    </p>
-                    <p className="text-slate-600 leading-relaxed">
-                      Dictate emails in Outlook, responses in Slack, or complex
-                      logic in VS Code. Woodls treats every input field like its
-                      native environment.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
-                      <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 text-blue-600 text-sm italic">
-                        03
-                      </span>
-                      Privacy First
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed mb-6">
-                      We believe your voice is private. Woodls offers local
-                      processing modes where your data never leaves your
-                      machine. For sensitive workflows, you can rest assured
-                      that your dictation is end-to-end encrypted.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-3">
-                      <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 text-sm italic">
-                        04
-                      </span>
-                      Voice Commands
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed mb-6">
-                      It's more than just speech-to-text. Use voice commands to
-                      navigate, delete entire paragraphs, or format text on the
-                      fly. Say "delete last sentence" or "new paragraph" to
-                      maintain your flow without touching the mouse.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
+         
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
@@ -313,7 +228,7 @@ export default function Home() {
 
               <div className="flex items-baseline gap-1 mb-8 z-10">
                 <span className="text-5xl font-extrabold text-slate-900 tracking-tight">
-                  $7
+                  $4
                 </span>
                 <span className="text-slate-500 font-medium">/mo</span>
               </div>
@@ -361,7 +276,7 @@ export default function Home() {
 
               <div className="flex items-baseline gap-1 mb-8">
                 <span className="text-5xl font-extrabold text-slate-900 tracking-tight">
-                  $10
+                  $5
                 </span>
                 <span className="text-slate-500 font-medium">/mo</span>
               </div>

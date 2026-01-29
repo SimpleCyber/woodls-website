@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     title: "Woodls - AI Voice Dictation | Write 5x Faster with AI",
     description:
       "AI-powered voice dictation that's so powerful it can replace your keyboard entirely.",
-    images: [{ url: "https://woodls.vercel.app/assets/woodls.png" }],
+    images: "./assets/woodls.png",
   },
   twitter: {
     card: "summary_large_image",
