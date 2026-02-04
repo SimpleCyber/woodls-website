@@ -5,11 +5,11 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  onAuthStateChanged,
+  signInWithEmailAndPassword,
 } from "firebase/auth";
 import { initializeApp } from "firebase/app";
 
-// Initialize Firebase (Using the config provided by user)
+// Initialize Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyAvKsK4Qot2xLzzuVO4bOaTJEKR6kUDlDE",
   authDomain: "woodlsvoice.firebaseapp.com",
@@ -24,51 +24,27 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 export default function AuthDesktopPage() {
-  const [status, setStatus] = useState("initializing"); // initializing, logging-in, success, error
+  const [status, setStatus] = useState("idle"); // idle, logging-in, success, error
   const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  useEffect(() => {
-    // We cannot auto-trigger signInWithPopup due to browser security blocking popups
-    // that aren't result of user interaction.
-    // Instead we wait for user to click.
-    setStatus("idle");
-  }, []);
-
-  const handleLogin = async () => {
+  const handleGoogleLogin = async () => {
     setStatus("logging-in");
     const provider = new GoogleAuthProvider();
 
     try {
       const result = await signInWithPopup(auth, provider);
-      // Get the Google ID token (raw JWT from Google)
-      // and the access token just in case
       const credential = GoogleAuthProvider.credentialFromResult(result);
       const idToken = credential?.idToken;
       const accessToken = credential?.accessToken;
 
       if (!idToken) {
-        // Fallback: try to see if it's anywhere else in the result
-        const fallbackIdToken = (result as any)._tokenResponse?.idToken;
-        console.log("Using fallback token discovery");
-        // Note: result.user.getIdToken() gives the Firebase token,
-        // but _tokenResponse.idToken usually gives the one from the provider in some flows.
-        // However, credential.idToken is the officially supported way.
+        throw new Error("Failed to obtain Google ID Token.");
       }
 
-      if (!idToken) {
-        throw new Error(
-          "Failed to obtain Google ID Token. Please ensure you are signing in with a Google account.",
-        );
-      }
-
-      // Redirect back to desktop app
-      // Using custom protocol: woodls://auth?idToken=...&accessToken=...
       const deepLink = `woodls://auth?idToken=${idToken}${accessToken ? `&accessToken=${accessToken}` : ""}`;
-
       setStatus("success");
-      console.log("Deep link prepared:", deepLink.substring(0, 50) + "...");
-
-      // Attempt to open the deep link
       window.location.href = deepLink;
     } catch (err: any) {
       console.error("Login failed", err);
@@ -77,94 +53,245 @@ export default function AuthDesktopPage() {
     }
   };
 
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) return;
+
+    setStatus("logging-in");
+    try {
+      // We don't sign in on the client if we're bridging to desktop.
+      // Instead, we pass the credentials to the app.
+      const encodedEmail = btoa(email);
+      const encodedPassword = btoa(password);
+
+      const deepLink = `woodls://auth?email=${encodedEmail}&password=${encodedPassword}`;
+      setStatus("success");
+      window.location.href = deepLink;
+    } catch (err: any) {
+      console.error("Email login failed", err);
+      setStatus("error");
+      setError(err.message || "Invalid email or password");
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-zinc-900 text-white p-4 font-sans">
-      <div className="w-full max-w-md bg-zinc-800 rounded-2xl p-8 shadow-2xl border border-zinc-700 text-center">
-        {/* Logo Placeholder */}
-        <div className="w-16 h-16 bg-blue-600 rounded-xl mx-auto mb-6 flex items-center justify-center text-2xl font-bold shadow-lg shadow-blue-500/20">
-          W
+    <div className="min-h-screen w-full flex flex-col md:flex-row bg-slate-50 text-slate-900 font-sans selection:bg-primary-100">
+      {/* Left Panel: Branding & Visuals */}
+      <div className="hidden md:flex relative md:w-[45%] bg-black flex-col justify-between p-12 overflow-hidden h-screen sticky top-0 text-white">
+        {/* Background Image with Blur */}
+        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop')] bg-cover bg-center opacity-40 blur-sm" />
+
+        {/* Animated Mesh Gradient Overlay */}
+        <div className="absolute inset-0 pointer-events-none scale-150 transform-gpu overflow-hidden opacity-60">
+          <div className="absolute top-[-20%] left-[-20%] w-[100%] h-[100%] bg-blue-600/30 rounded-full blur-[120px] animate-[pulse_8s_infinite] mix-blend-screen"></div>
+          <div className="absolute top-[10%] right-[-10%] w-[80%] h-[80%] bg-purple-600/20 rounded-full blur-[100px] animate-[ping_12s_infinite] mix-blend-screen"></div>
+
+          <style jsx>{`
+            @keyframes mesh-move {
+              0% {
+                transform: translate(0px, 0px) rotate(0deg) scale(1);
+              }
+              33% {
+                transform: translate(10%, -5%) rotate(10deg) scale(1.1);
+              }
+              66% {
+                transform: translate(-5%, 10%) rotate(-5deg) scale(0.9);
+              }
+              100% {
+                transform: translate(0px, 0px) rotate(0deg) scale(1);
+              }
+            }
+            .mesh-animate {
+              animation: mesh-move 20s infinite alternate ease-in-out;
+            }
+          `}</style>
+          <div className="absolute inset-0 mesh-animate">
+            <div className="absolute top-[20%] left-[20%] w-[60%] h-[60%] bg-blue-500/20 rounded-full blur-[100px]"></div>
+          </div>
+
+          {/* Dark Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/50 to-transparent"></div>
         </div>
 
-        <h1 className="text-2xl font-bold mb-2">Woodls Desktop Login</h1>
-
-        {status === "initializing" && (
-          <p className="text-zinc-400">Loading...</p>
-        )}
-
-        {status === "idle" && (
-          <div className="animate-in fade-in zoom-in duration-300">
-            <p className="text-zinc-400 mb-6">
-              Click below to authorize Woodls.
-            </p>
-            <button
-              onClick={handleLogin}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-medium transition-all shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
-            >
+        {/* Content Top */}
+        <div className="relative z-10">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center p-1.5 shadow-lg shadow-white/10">
               <img
-                src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                className="w-5 h-5 bg-white rounded-full p-0.5"
-                alt="Google"
+                src="/assets/woodls.png"
+                alt="Woodls"
+                className="w-full h-full object-contain"
               />
-              Sign in with Google
-            </button>
+            </div>
+            <span className="text-2xl font-black tracking-tight">Woodls</span>
           </div>
-        )}
+        </div>
 
-        {status === "logging-in" && (
-          <div className="flex flex-col items-center gap-4">
-            <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-zinc-400">Waiting for Google Sign In...</p>
-          </div>
-        )}
+        {/* Content Middle */}
+        <div className="relative z-10 max-w-lg space-y-6">
+          <h1 className="text-5xl font-black tracking-tight leading-tight">
+            Speech-to-Text <br />
+            Reimagined.
+          </h1>
+          <p className="text-lg text-gray-300 font-medium leading-relaxed">
+            Join thousands of individuals and teams using Woodls to transform
+            their voice into perfectly formatted notes, code, and messages.
+          </p>
+        </div>
 
-        {status === "success" && (
-          <div className="space-y-4 animate-in fade-in zoom-in duration-300">
-            <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto text-3xl">
-              ✓
-            </div>
-            <div>
-              <h3 className="text-lg font-medium text-white">
-                Successfully Authenticated
-              </h3>
-              <p className="text-zinc-400 text-sm mt-2">
-                We are redirecting you back to Woodls.
-              </p>
-            </div>
-
-            <div className="p-4 bg-zinc-900/50 rounded-lg border border-zinc-700 mt-6">
-              <p className="text-xs text-zinc-500 mb-2">Did nothing happen?</p>
-              <button
-                onClick={() => handleLogin()}
-                className="text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors"
-              >
-                Click here to try again
-              </button>
-            </div>
-          </div>
-        )}
-
-        {status === "error" && (
-          <div className="space-y-4 animate-in fade-in duration-300">
-            <div className="w-16 h-16 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center mx-auto text-3xl">
-              !
-            </div>
-            <div>
-              <h3 className="text-lg font-medium text-white">Login Failed</h3>
-              <p className="text-red-400 text-sm mt-2">{error}</p>
-            </div>
-            <button
-              onClick={handleLogin}
-              className="mt-4 px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg font-medium transition-colors"
-            >
-              Try Again
-            </button>
-          </div>
-        )}
+        {/* Content Bottom */}
+        <div className="relative z-10 flex items-center gap-4 text-sm font-medium text-gray-400">
+          <span>© 2026 Woodls Inc.</span>
+          <div className="w-1.5 h-1.5 rounded-full bg-gray-600" />
+          <a href="#" className="hover:text-white transition-colors">
+            Privacy Policy
+          </a>
+          <div className="w-1.5 h-1.5 rounded-full bg-gray-600" />
+          <a href="#" className="hover:text-white transition-colors">
+            Terms
+          </a>
+        </div>
       </div>
 
-      <p className="mt-8 text-zinc-600 text-xs">
-        Secure authentication powered by Google Firebase
-      </p>
+      {/* Right Panel: Auth Form */}
+      <div className="flex-1 flex flex-col justify-center items-center p-8 lg:p-12 overflow-y-auto">
+        <div className="w-full max-w-[420px] space-y-8">
+          {/* Mobile Logo */}
+          <div className="md:hidden flex justify-center mb-6">
+            <div className="w-12 h-12 bg-black rounded-xl flex items-center justify-center p-2 shadow-xl shadow-black/10">
+              <img
+                src="/assets/woodls.png"
+                alt="Woodls"
+                className="w-full h-full object-contain brightness-0 invert"
+              />
+            </div>
+          </div>
+
+          {/* Header */}
+          <div className="text-center md:text-left space-y-2">
+            <h2 className="text-3xl font-black text-slate-900 tracking-tight">
+              Welcome back
+            </h2>
+            <p className="text-slate-500 font-medium">
+              Enter your details to access your workspace.
+            </p>
+          </div>
+
+          {/* Success State */}
+          {status === "success" ? (
+            <div className="space-y-6 text-center animate-in fade-in zoom-in duration-500">
+              <div className="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-4xl shadow-sm border border-emerald-100">
+                ✓
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xl font-black text-slate-900">
+                  Successfully Authenticated
+                </h3>
+                <p className="text-slate-500 font-medium">
+                  Redirecting you back to the app...
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              <form onSubmit={handleEmailLogin} className="space-y-5">
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="text-sm font-bold text-slate-900 ml-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      className="w-full h-12 px-4 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-gray-400 font-medium shadow-sm"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between items-center px-1">
+                      <label className="text-sm font-bold text-slate-900">
+                        Password
+                      </label>
+                      <a
+                        href="#"
+                        className="text-xs font-bold text-black hover:text-gray-600 transition-colors"
+                      >
+                        Forgot?
+                      </a>
+                    </div>
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full h-12 px-4 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-gray-400 font-medium shadow-sm"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="p-4 rounded-xl bg-red-50 text-red-600 text-sm font-bold border border-red-100 flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={status === "logging-in"}
+                  className="w-full h-12 bg-black text-white rounded-xl font-bold text-base hover:bg-gray-900 shadow-lg shadow-black/10 active:scale-[0.98] transition-all disabled:opacity-70 disabled:pointer-events-none flex items-center justify-center gap-2"
+                >
+                  {status === "logging-in" ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                      <span>Processing...</span>
+                    </>
+                  ) : (
+                    "Sign In"
+                  )}
+                </button>
+              </form>
+
+              {/* Divider */}
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200"></div>
+                </div>
+                <div className="relative flex justify-center text-xs font-bold uppercase tracking-widest text-slate-500">
+                  <span className="px-4 bg-slate-50">Or continue with</span>
+                </div>
+              </div>
+
+              {/* Google Provider */}
+              <button
+                onClick={handleGoogleLogin}
+                type="button"
+                className="w-full h-12 bg-white border border-slate-300 hover:border-slate-400 text-slate-900 rounded-xl font-bold text-base hover:bg-slate-50 flex items-center justify-center gap-3 transition-all shadow-sm active:scale-[0.98]"
+              >
+                <img
+                  src="https://www.google.com/favicon.ico"
+                  className="w-5 h-5"
+                  alt="Google"
+                />
+                Sign in with Google
+              </button>
+
+              <p className="text-center text-sm font-medium text-slate-500">
+                Don't have an account?{" "}
+                <a
+                  href="#"
+                  className="font-bold text-black underline underline-offset-4 hover:text-gray-600 transition-colors"
+                >
+                  Sign up
+                </a>
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
