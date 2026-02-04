@@ -23,7 +23,7 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
 export default function SignUpPage() {
-  const [status, setStatus] = useState("idle"); // idle, signing-up, success, error
+  const [status, setStatus] = useState("idle"); // idle, logging-in, success, error
   const [error, setError] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -33,33 +33,26 @@ export default function SignUpPage() {
     e.preventDefault();
     if (!email || !password || !name) return;
 
-    setStatus("signing-up");
+    setStatus("logging-in");
     try {
-      // Create user
       const result = await createUserWithEmailAndPassword(
         auth,
         email,
         password,
       );
-
-      // Add display name
       await updateProfile(result.user, { displayName: name });
 
-      // Encode credentials for desktop bridge
+      // After sign up, redirect to the app via deep link
       const encodedEmail = btoa(email);
       const encodedPassword = btoa(password);
 
       const deepLink = `woodls://auth?email=${encodedEmail}&password=${encodedPassword}`;
       setStatus("success");
-
-      // Small delay before redirect
-      setTimeout(() => {
-        window.location.href = deepLink;
-      }, 1500);
+      window.location.href = deepLink;
     } catch (err: any) {
       console.error("Sign up failed", err);
       setStatus("error");
-      setError(err.message || "Failed to create account");
+      setError(err.message || "Sign up failed");
     }
   };
 
@@ -98,6 +91,7 @@ export default function SignUpPage() {
             <div className="absolute top-[20%] left-[20%] w-[60%] h-[60%] bg-blue-500/20 rounded-full blur-[100px]"></div>
           </div>
 
+          {/* Dark Gradient Overlay */}
           <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/50 to-transparent"></div>
         </div>
 
@@ -118,12 +112,12 @@ export default function SignUpPage() {
         {/* Content Middle */}
         <div className="relative z-10 max-w-lg space-y-6">
           <h1 className="text-5xl font-black tracking-tight leading-tight">
-            Start Your <br />
-            Journey Today.
+            Speech-to-Text <br />
+            Reimagined.
           </h1>
           <p className="text-lg text-gray-300 font-medium leading-relaxed">
-            Create an account and unlock the next level of focus and
-            productivity. Your voice is your most powerful tool.
+            Create your account and start transforming your voice into perfectly
+            formatted notes, code, and messages.
           </p>
         </div>
 
@@ -141,19 +135,31 @@ export default function SignUpPage() {
         </div>
       </div>
 
-      {/* Right Panel: Sign Up Form */}
+      {/* Right Panel: Auth Form */}
       <div className="flex-1 flex flex-col justify-center items-center p-8 lg:p-12 overflow-y-auto">
         <div className="w-full max-w-[420px] space-y-8">
+          {/* Mobile Logo */}
+          <div className="md:hidden flex justify-center mb-6">
+            <div className="w-12 h-12 bg-black rounded-xl flex items-center justify-center p-2 shadow-xl shadow-black/10">
+              <img
+                src="/assets/woodls.png"
+                alt="Woodls"
+                className="w-full h-full object-contain brightness-0 invert"
+              />
+            </div>
+          </div>
+
           {/* Header */}
           <div className="text-center md:text-left space-y-2">
             <h2 className="text-3xl font-black text-slate-900 tracking-tight">
               Create account
             </h2>
             <p className="text-slate-500 font-medium">
-              Join Woodls and start dictating in seconds.
+              Join Woodls and empower your voice.
             </p>
           </div>
 
+          {/* Success State */}
           {status === "success" ? (
             <div className="space-y-6 text-center animate-in fade-in zoom-in duration-500">
               <div className="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto text-4xl shadow-sm border border-emerald-100">
@@ -161,10 +167,10 @@ export default function SignUpPage() {
               </div>
               <div className="space-y-2">
                 <h3 className="text-xl font-black text-slate-900">
-                  Account Created!
+                  Account Created Successfully
                 </h3>
                 <p className="text-slate-500 font-medium">
-                  Authorizing your desktop app...
+                  Redirecting you to the app...
                 </p>
               </div>
             </div>
@@ -180,7 +186,7 @@ export default function SignUpPage() {
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Jane Doe"
+                      placeholder="John Doe"
                       className="w-full h-12 px-4 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-gray-400 font-medium shadow-sm"
                       required
                     />
@@ -209,7 +215,6 @@ export default function SignUpPage() {
                       placeholder="••••••••"
                       className="w-full h-12 px-4 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-black/5 focus:border-black outline-none transition-all placeholder:text-gray-400 font-medium shadow-sm"
                       required
-                      minLength={6}
                     />
                   </div>
                 </div>
@@ -223,10 +228,10 @@ export default function SignUpPage() {
 
                 <button
                   type="submit"
-                  disabled={status === "signing-up"}
+                  disabled={status === "logging-in"}
                   className="w-full h-12 bg-black text-white rounded-xl font-bold text-base hover:bg-gray-900 shadow-lg shadow-black/10 active:scale-[0.98] transition-all disabled:opacity-70 disabled:pointer-events-none flex items-center justify-center gap-2"
                 >
-                  {status === "signing-up" ? (
+                  {status === "logging-in" ? (
                     <>
                       <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
                       <span>Creating Account...</span>
