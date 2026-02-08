@@ -99,7 +99,7 @@ export default function Home() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
               <a
-                href="https://github.com/SimpleCyber/Woodls/releases/latest/download/Woodls-Setup-2.6.1.exe"
+                href="https://github.com/SimpleCyber/Woodls/releases/latest/download/Woodls-Setup-2.7.0.exe"
                 className="w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-full transition-all shadow-xl shadow-indigo-600/30 hover:shadow-indigo-600/40 hover:-translate-y-1"
               >
                 <i className="fa-brands fa-windows mr-2"></i> Download for
