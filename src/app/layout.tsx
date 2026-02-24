@@ -8,7 +8,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Woodls - AI Voice Dictation | Write 10x Faster",
+  title: "Woodls - AI Voice Dictation | Write Faster",
   description:
     "Woodls is an AI-powered voice dictation tool that helps you write 5x faster. Dictate into any app on Windows 10 & 11 with high-accuracy speech-to-text.",
   alternates: {
@@ -17,13 +17,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "https://woodls.vercel.app/",
-    title: "Woodls - AI Voice Dictation | Write 10x Faster",
+    title: "Woodls - AI Voice Dictation | Write Faster",
     description: "Write with voice, format with AI",
     images: "./assets/woodls.png",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Woodls - AI Voice Dictation | Write 10x Faster",
+    title: "Woodls - AI Voice Dictation | Write Faster",
     description: "Write with voice, format with AI",
     images: ["https://woodls.vercel.app/assets/woodls.png"],
   },
